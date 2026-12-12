@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""检查即梦生成的视频：每 0.5 秒抽一帧拼成一张图，再列出镜头切换点，给 Claude 用 Read 看。
+"""检查生成的视频（Seedance、HappyWan 等）：每 0.5 秒抽一帧拼成一张图，再列出镜头切换点，给 Claude 用 Read 看。
 
 用法：
   python review_clip.py SERIES ep01            检查 ep01/clips/ 里所有 mp4
@@ -46,12 +46,19 @@ def main():
     ep_dir = os.path.join(series, ep)
     files = [sys.argv[3]] if len(sys.argv) > 3 else sorted(glob.glob(os.path.join(ep_dir, "clips", "*.mp4")))
     if not files:
-        sys.exit(f"{ep_dir}/clips/ 里没有 mp4，先把即梦下载的视频放进去")
-    shots = None
+        sys.exit(f"{ep_dir}/clips/ 里没有 mp4，先把生成的视频下载进去")
+    plan = None
     epj = os.path.join(ep_dir, "episode.json")
     if os.path.exists(epj):
-        e = json.load(open(epj, encoding="utf-8"))
-        shots = [len(p["shots"]) for p in e["parts"]]
+        with open(epj, encoding="utf-8-sig") as fh:
+            e = json.load(fh)
+        plan = []  # 每段预期的切换时间
+        for p in e.get("parts", []):
+            t, marks = 0, []
+            for sh in p["shots"][:-1]:
+                t += sh["dur"]
+                marks.append(t)
+            plan.append(marks)
     out = os.path.join(ep_dir, "review")
     os.makedirs(out, exist_ok=True)
     for f in files:
@@ -64,8 +71,17 @@ def main():
         c = cuts(f)
         print(f"{os.path.basename(f)}：{d:.1f} 秒，{w}×{h}，{'有声音' if a else '没有声音'}")
         print(f"  镜头切换点：{', '.join('%.1f' % x for x in c) or '没有'}（约 {len(c) + 1} 个镜头）")
-        if shots:
-            print(f"  故事板每段格数：{shots}；切换点数明显少于格数，说明有镜头没拍出来或被合并了")
+        if plan:
+            # 按时长挑最接近的一段来对照（1 分钟的 A / B 两段各自对）
+            per = e["duration"] / len(plan)
+            marks = plan[0] if len(plan) == 1 else min(plan, key=lambda m: abs(per - d))
+            print(f"  镜头表预期切换：{', '.join('%g' % x for x in marks)}（{len(marks) + 1} 个镜头）")
+            missed = [m for m in marks if not any(abs(m - x) <= 0.8 for x in c)]
+            if missed:
+                print(f"  这些时间点附近没检测到切换：{', '.join('%g' % x for x in missed)}"
+                      "——可能被合并成连续镜头（跟拍时正常），如果那一格是笑点，去抽帧图里确认")
+            if abs(d - per) > 0.6:
+                print(f"  时长 {d:.1f} 秒和镜头表的 {per:g} 秒对不上，检查是不是选错了时长")
         print(f"  抽帧图：{img}")
 
 
