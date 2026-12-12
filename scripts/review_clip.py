@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""检查即梦生成的视频：每 0.5 秒抽一帧拼成一张图，再列出镜头切换点，给 Claude 用 Read 看。
+"""检查生成的视频（Seedance、HappyWan 等）：每 0.5 秒抽一帧拼成一张图，再列出镜头切换点，给 Claude 用 Read 看。
 
 用法：
   python review_clip.py SERIES ep01            检查 ep01/clips/ 里所有 mp4
@@ -46,7 +46,7 @@ def main():
     ep_dir = os.path.join(series, ep)
     files = [sys.argv[3]] if len(sys.argv) > 3 else sorted(glob.glob(os.path.join(ep_dir, "clips", "*.mp4")))
     if not files:
-        sys.exit(f"{ep_dir}/clips/ 里没有 mp4，先把即梦下载的视频放进去")
+        sys.exit(f"{ep_dir}/clips/ 里没有 mp4，先把生成的视频下载进去")
     plan = None
     epj = os.path.join(ep_dir, "episode.json")
     if os.path.exists(epj):

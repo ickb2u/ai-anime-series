@@ -1,58 +1,35 @@
 ---
 name: ai-anime-series
-description: AI 动画单元剧：定好一组原创动画角色（比如胖仓鼠和长腊肠犬），以后每集说一句主题，就写出 15 秒 / 30 秒 / 1 分钟的无台词动作喜剧剧本，自动拼出角色设定图、宫格故事板和即梦 Seedance 视频提示词（参考图编号、宫格数、每格秒数自动对齐），用户在即梦画布里出图出视频，再检查成片、改单个情节、记录已拍内容、拼合集。用户说「做一个像呱呱历险记那样的 AI 动画号」「AI 动画短剧」「动画单元剧」「出一集 XX 和 XX」「故事板直出」「九宫格分镜做动画」，或者要改已有一集的剧情、镜头、提示词时使用。Make a recurring-character AI animated comedy series, one self-contained episode at a time, with Jimeng (Dreamina) Seedance omni-reference.
+description: 原创角色的 AI 3D 动画单元剧（适合 YouTube Kids 学龄前频道）。用户设计一组原创角色后，每集给一个主题，写出 15–45 秒的镜头表，自动生成角色设定图、黑白宫格故事板，以及 Seedance 2.5（即梦 / Dreamina）和 HappyWan（阿里）两套视频提示词；用户生成视频后，检查成片、补拍单个镜头、做响度标准化和竖屏 Shorts、记录已拍内容。用户说「出一集」「做一个动画系列 / 动画号」「故事板」「分镜」「Seedance / HappyWan 提示词」「补拍某个镜头」时使用。Make an original-character AI animated series episode by episode, with prompts for Seedance and HappyWan.
 ---
 
 # AI 动画单元剧
 
-固定几个原创角色，一集一个独立的小故事：皮克斯 3D 风、没有台词、笑点全靠动作。每集用「故事板直出」：角色设定图 + 一张宫格素描故事板 + 视频提示词，丢给即梦 Seedance 全能参考一次生成。
+你的工作是写和检查；图片和视频由用户在平台上生成。和用户说中文，给用户复制的提示词前后不加解释。
 
-## 0. 先说清楚
+`S/` 指本 Skill 的 `scripts/`，`SERIES` 指用户的系列文件夹。各步骤的细节在 `docs/`，需要时读对应那一篇，不必一次全读。
 
-- 用中文和用户说话。给用户复制的提示词不加多余说明。
-- **只用即梦画布**：图片和视频都在即梦画布里生成，你负责写、拼、检查，生成那一步用户自己点。海外用户用即梦国际版 Dreamina，提示词通用。
-- **视频先出 480p**，满意了再超清。
-- **红线**：只做原创角色。不用真人、明星、政治人物；不照搬现有动漫或别人账号的角色（比如不能做「呱呱」「辣条」本身）。参考别人的号只学套路。配乐不帮用户下载商用歌曲。
-- 路径：`S/` = 本 Skill 的 `scripts/`；`SERIES` = 用户的系列文件夹。
+## 底线
 
-## 1. 第一次：建系列（立 IP）
+- 只做原创角色：不用真人和名人，不做现有动画、品牌、别人频道的角色，也不把几个知名角色拼在一起。用户要求照搬时说明原因，给原创替代方案。
+- 儿童内容：不出现受伤、恐怖、欺负人，不让角色做小朋友能模仿的危险动作。
+- 配乐用平台生成的或用户有授权的，不帮用户找商用歌曲。提醒用户发布时按平台要求标注 AI 生成内容。
+- 视频一律先低清试，满意再升清晰度。
 
-1. `python S/setup_check.py SERIES`：检查 Python、ffmpeg、Pillow，建好 `refs/`、`log.md`，复制 `templates/series.json`。
-2. 用户一句话描述（「一只胖猫和一只瘦老鼠，在菜市场」），或者让你出 3 组角色方案挑一组。按 `docs/01-characters.md` 补全每个角色：剪影差别大、主色不撞、**每人一个招牌能力**（剧本笑点从这里来）、性格一句话、名字好记。一群一样的角色（鸽子帮）算一个「群体角色」。
-3. 写进 `series.json`：`characters`、`scenes`、`style`。外形用文字写死。
-4. `python S/make_prompts.py SERIES sheets`：每个角色、每个场景一份设定图提示词（`SERIES/prompts/`）。用户在即梦画布里每份出 4 张挑 1 张，下载放进 `refs/`，文件名和 `series.json` 里的 `ref` 一致。
-5. 用 Read 逐张看设定图：三视图前后不一致、多手多脚、乱码字、和文字设定对不上的，指出来让用户重出。宽高比超出 0.4–2.5 的宽图（比如车的四视图）用 `python S/grid.py rewrap 图.png --parts 4 --rows 2` 改排两行。
+## 建系列（只做一次）
 
-## 2. 每一集
+1. `python S/setup_check.py SERIES` 建文件夹和模板。
+2. 用户给一句设想就照着补全；没有设想就给 3 组角色方案让他挑。按 `docs/characters.md` 检查：轮廓和主色分得开、每个角色一个能反复用的本事、一个固定小物件、一句话性格。写进 `series.json`，`models` 默认 `["seedance", "happywan"]`。
+3. `python S/make_prompts.py SERIES sheets`，把设定图提示词给用户。
+4. 用户把挑好的图放进 `refs/` 后，用 Read 一张张看：三视图是不是同一个角色、有没有多余肢体、颜色和小物件是否和 `look` 一致。有问题就指出来让他重出。
 
-1. **点子**：先读 `SERIES/log.md`，避开用过的地点、目标、招牌动作、结尾。用户给主题就按主题写，没给就出 3 个点子让用户挑。
-2. **时长和宫格**：用户选 15 秒 / 30 秒（默认）/ 1 分钟。每格平均 3 秒左右，快动作 2–2.5 秒，结尾笑点和定格 4 秒。15 秒 6 格，30 秒 9 格，1 分钟分上下两段各 9 格（即梦一次最多 30 秒）。
-3. **剧本**按 `docs/02-script.md`：开场目标出现 → 冲突追逐 → 反转 → 反击 → 结尾笑点定格；一集一个地点；一个镜头只做一件事；出场角色的招牌能力至少用一次；没有台词（用户要台词再加）。1 分钟的上下两段，断点放在本来就该切镜头的地方。
-4. **镜头表**先给用户看（镜头、秒数、画面、音效），点头后写进 `SERIES/epNN/episode.json`（格式见 `templates/episode.json`）。写完先跑 `make_prompts.py SERIES epNN check`。一集主要角色建议不超过 3–4 个，没出场的不写进 `cast`。
-5. `python S/make_prompts.py SERIES epNN`：读 `series.json` + `episode.json`，生成 `epNN/prompts/` 里的故事板提示词和视频提示词。脚本会：
-   - 按这集出场的角色和场景排 @图 编号，故事板排最后；超过参考图上限时报错，让你把配角设定图用 `grid.py grid` 拼成一张
-   - 按镜头数定宫格（几行几列），视频提示词的镜头条数和故事板一一对应
-   - 检查每段秒数加起来等于这段时长、首尾相接、每段不超过 30 秒
-   - 每份提示词最上面写清：在画布里框选哪几个节点、比例、时长、480p
-6. 把提示词发给用户，告诉他画布操作（`docs/04-jimeng-canvas.md`）：
-   - **故事板**：框选这集出场角色的设定图节点（+ 场景图）→ 图片生成 → 复制故事板提示词 → 出 4 张挑 1 张。少格、多格、某格画错：只重出那一格（用 `make_prompts.py SERIES epNN panel 6` 拿单格提示词），再 `grid.py grid` 拼回宫格
-   - **视频**：框选角色设定图 + 场景图 + 故事板 → 视频生成 → Seedance 2.5 全能参考 → 对应时长 → 480p → 复制视频提示词
-7. **检查**：用户把视频放进 `epNN/clips/`，`python S/review_clip.py SERIES epNN`（会列出镜头表预期切换点里哪些没检测到），用 Read 看 `epNN/review/` 里的抽帧拼图：角色有没有变样、是不是照故事板拍的、动作有没有断、有没有乱码字。
-8. **收尾**：1 分钟的 `python S/compile.py concat` 把上下两段拼起来（加 `--loudnorm` 顺手做响度标准化）；填好 `episode.json` 的 `log`，跑 `python S/make_prompts.py SERIES epNN log` 写进 `log.md`。要发 Shorts 用 `compile.py vertical` 转竖屏。拍够几集用 `compile.py concat` 拼合集。
+## 每一集
 
-## 3. 改一个情节
-
-用户对某个镜头不满意时，只改那一格：给 1–2 个新写法让用户挑 → 改 `episode.json` 里这一格（总时长不变，秒数从相邻镜头匀）→ 重跑 `make_prompts.py`。然后按情况：
-
-- 还没出视频：故事板只重出这一格，拼回去，再出视频
-- 视频已出，改中间一两个镜头、前后都是硬切：只出这几格的短视频（`make_prompts.py SERIES epNN patch 5-6` 生成补拍提示词），`compile.py replace` 按秒数换掉成片里那一段
-- 改动牵连后面剧情（比如结尾笑点变了）：整集重出 480p
-
-改完同步 `log.md`。
-
-## 4. 踩坑
-
-动手前读 `docs/05-pitfalls.md`。最重要的三条：
-1. 每格至少 2 秒。15 秒塞 9 格会碎成幻灯片。
-2. 一集一个地点，奔跑方向不乱换，提示词里写连贯要求。
-3. 故事板要黑白素描，视频提示词第一句写「仅参考其镜头设计……禁止直接拼接故事板图片」，否则 Seedance 会照抄宫格画面。
+1. 读 `SERIES/log.md`，避开已经用过的地点、目标、本事用法和结尾。用户没给主题就出 3 个一句话点子（地点 + 目标 + 用到的本事 + 结尾）。
+2. 定时长：15 / 30（默认）/ 45 秒（只有 HappyWan 能一次出）/ 1 分钟（分两段）。按 `docs/writing.md` 写镜头表：一个地点、一个镜头一件事、本事至少用一次、结尾有反转；教育类把知识点放进推动剧情的那一步，台词写在 `line`。
+3. 镜头表先用表格给用户看（镜头、秒数、画面、声音、台词），他同意后写进 `SERIES/epNN/episode.json`（`python S/setup_check.py SERIES epNN` 会先放好模板），然后跑 `python S/make_prompts.py SERIES epNN check`。
+4. `python S/make_prompts.py SERIES epNN` 生成故事板提示词和每个模型的视频提示词。把故事板提示词和对应模型的视频提示词发给用户，每份第一行写了在哪生成、参考图按什么顺序传、时长和清晰度。两个模型的区别见 `docs/models.md`。
+5. 故事板某一格画错：`make_prompts.py SERIES epNN panel 6` 出单格提示词，`grid.py split` 切开原图、换掉那一格、`grid.py grid` 拼回去。
+6. 用户把视频放进 `epNN/clips/` 后跑 `python S/review_clip.py SERIES epNN`，用 Read 看 `epNN/review/` 的抽帧图：角色是否变样、是否照故事板、动作有没有断、有没有文字。脚本会列出该切换却没切换的时间点，告诉用户哪些要紧、哪些可以不管。
+7. 返工只做坏掉的部分：改 `episode.json` 那一格（总秒数不变），`make_prompts.py SERIES epNN patch 5-6` 出补拍提示词，生成后 `compile.py replace` 换进去。牵动结尾的改动就整集重出。
+8. 收尾：多段的用 `compile.py concat` 拼起来；`compile.py loudnorm` 统一音量；要发 Shorts 就 `compile.py vertical`；`make_prompts.py SERIES epNN log` 写进记录。几集拼合集用 `compile.py concat ... --titles`。

@@ -1,128 +1,84 @@
-# AI 动画单元剧 · AI Anime Series
+# AI Anime Series · AI 动画单元剧工具
 
 [中文](#中文) · [English](#english)
 
-https://github.com/user-attachments/assets/3e79e4f6-5893-4660-870c-5d18d0f3dc05
-
-汤圆和油条 第 1 集《抢煎饼》，30 秒，即梦 Seedance 2.5 一次生成（480p）。视频文件：[`assets/demo.mp4`](assets/demo.mp4)
-
----
-
 ## 中文
 
-**汤圆和油条**：一只圆滚滚的白仓鼠，一条超长的腊肠狗，在公园里跟鸽子帮抢一块煎饼。油条把身子拉长当桥、拉成弹弓，汤圆缩成球当保龄球撞进鸽群，抢回来一看，煎饼只剩一个圈。30 秒，没有一句台词，一次生成。
+用固定的原创角色，一集一个小故事地做 AI 3D 动画短片。你写一份镜头表，脚本帮你生成角色设定图、黑白宫格故事板，以及 **Seedance 2.5**（即梦 / Dreamina）和 **HappyWan**（阿里）两套视频提示词；视频出来以后，再帮你检查、补拍、统一音量、转竖屏。
 
-这个仓库是做这种 **AI 动画单元剧** 的完整流程，免费开源：固定几个原创角色，以后每集说一句主题，就能出一集。
+适合做 YouTube / YouTube Kids 的动画频道：每集 15–45 秒，可以没有台词，也可以加几句跟读台词做教育内容。
 
-- **Claude Skill**：装进 [Claude Code](https://claude.com/claude-code) 后说「出一集汤圆和油条抢冰淇淋」，它写剧本、出提示词、检查成片
-- **提示词自动拼**：出场角色几个、@图 编号就排几个；时长多长、宫格就几格；秒数自动对齐
-- **真实用过的例子**：角色设定、故事板、视频提示词、成片
-- **脚本**：拼宫格、抽帧检查、1 分钟两段拼接、换掉某一段、拼合集
+### 例子：《豆豆和饼干》第 1 集《数小鸡》
 
-### 做法：故事板直出
+一只蹦得比谷仓还高的小青蛙，一只羊毛一吃惊就鼓成云的大绵羊，在农场里找回走散的五只小鸡，从 1 数到 5。最后一只一直藏在饼干的羊毛里。
 
-| | 是什么 | 在哪做 |
-| --- | --- | --- |
-| ① 角色设定图 | 每个角色一张：三视图 + 表情 + 动作 + 剪影 | 即梦画布 · 图片生成 |
-| ② 宫格故事板 | 一张黑白素描分镜，30 秒 9 格 | 即梦画布 · 图片生成（框选设定图） |
-| ③ 视频 | 设定图 + 故事板 + 按秒写的镜头和音效，一次出 30 秒 | 即梦画布 · Seedance 2.5 全能参考 |
+- 角色和场景：[`examples/bean-biscuit/series.json`](examples/bean-biscuit/series.json)
+- 镜头表：[`examples/bean-biscuit/ep01/episode.json`](examples/bean-biscuit/ep01/episode.json)
+- 生成的提示词：[`examples/bean-biscuit/ep01/prompts/`](examples/bean-biscuit/ep01/prompts/)（故事板、Seedance 版、HappyWan 版）
 
-| 汤圆 | 油条 | 故事板 |
-| --- | --- | --- |
-| ![](examples/tangyuan-youtiao/refs/汤圆.jpg) | ![](examples/tangyuan-youtiao/refs/油条.jpg) | ![](examples/tangyuan-youtiao/ep01/故事板.jpg) |
+### 三步做一集
 
-成片抽帧：
+1. **设定图**：每个角色一张（三视图 + 表情 + 动作 + 剪影），只做一次
+2. **故事板**：一张黑白铅笔宫格，30 秒 9 格，定构图和节奏
+3. **视频**：设定图 + 故事板 + 按秒写的镜头和声音，一次生成
 
-![](assets/ep01-frames.jpg)
-
-提示词：[`examples/tangyuan-youtiao/ep01/prompts/`](examples/tangyuan-youtiao/ep01/prompts/) · 设定：[`series.json`](examples/tangyuan-youtiao/series.json) · 镜头表：[`episode.json`](examples/tangyuan-youtiao/ep01/episode.json)
-
-### 流程
-
-| 步骤 | 做什么 | 谁来做 | 文档 |
-|---|---|---|---|
-| 1 | 立 IP：剪影差别大、每人一个招牌能力，出设定图 | Claude 写，你在即梦出图 | [01](docs/01-characters.md) |
-| 2 | 写一集：开场 → 冲突 → 反转 → 反击 → 结尾笑点，先出镜头表 | Claude 写，你确认 | [02](docs/02-script.md) |
-| 3 | 拼提示词：@图 编号、宫格、秒数自动对齐 | 脚本 | [03](docs/03-prompts.md) |
-| 4 | 即梦画布：框选节点出故事板，再出视频（先 480p） | 你 | [04](docs/04-jimeng-canvas.md) |
-| 5 | 检查成片、改单个情节、记录已拍、拼合集 | 脚本 + Claude | [05](docs/05-pitfalls.md) |
-
-### 时长
-
-| 时长 | 宫格 | 每格平均 |
-| --- | --- | --- |
-| 15 秒 | 6 格（2 行 3 列） | 2.5 秒 |
-| 30 秒（默认） | 9 格（3 行 3 列） | 3.3 秒 |
-| 1 分钟 | 上下两段各 9 格，拼起来 | 3.3 秒 |
-
-### 你需要
-
-- 即梦会员（画布 + Seedance 2.5）；海外用 Dreamina，提示词通用
-- 跑脚本：Python 3.9+、ffmpeg、`pip install -r requirements.txt`
-
-### 安装成 Claude Skill
+### 脚本
 
 ```bash
-git clone https://github.com/10291124jcjc-dotcom/ai-anime-series.git ~/.claude/skills/ai-anime-series
+pip install -r requirements.txt      # 还需要 ffmpeg
+
+python scripts/setup_check.py my-series            # 建系列文件夹
+python scripts/make_prompts.py my-series sheets    # 设定图提示词
+python scripts/setup_check.py my-series ep01       # 建一集
+python scripts/make_prompts.py my-series ep01 check
+python scripts/make_prompts.py my-series ep01      # 故事板 + 每个模型的视频提示词
+python scripts/make_prompts.py my-series ep01 --model happywan   # 只出 HappyWan
+python scripts/make_prompts.py my-series ep01 panel 6            # 重出故事板第 6 格
+python scripts/make_prompts.py my-series ep01 patch 5-6          # 补拍第 5–6 格
+python scripts/review_clip.py my-series ep01       # 抽帧检查，和镜头表对照
+python scripts/compile.py replace 成片.mp4 12 19 补拍.mp4 新成片.mp4
+python scripts/compile.py concat 合集.mp4 ep01.mp4 ep02.mp4 --titles "Episode 1" "Episode 2" --loudnorm
+python scripts/compile.py loudnorm 成片.mp4 成片_发布.mp4     # -14 LUFS
+python scripts/compile.py vertical 成片.mp4 成片_竖屏.mp4     # 9:16 Shorts
+python scripts/make_prompts.py my-series ep01 log  # 写进已拍记录
+python scripts/grid.py grid 故事板.png 01.png 02.png ...
 ```
 
-Windows 上把 `~/.claude/skills` 换成 `%USERPROFILE%\.claude\skills`。然后在 Claude Code 里说：
+测试：`pip install pytest && python -m pytest tests -q`
 
-> 我想做一个 AI 动画号，主角是一只胖猫和一只瘦老鼠，在菜市场
+### 文档
 
-### 只用脚本
+[流程总览](docs/workflow.md) · [设计角色](docs/characters.md) · [写一集](docs/writing.md) · [Seedance 和 HappyWan](docs/models.md) · [常见问题](docs/troubleshooting.md)
+
+### 当 Claude Skill 用
 
 ```bash
-python scripts/setup_check.py my-series ep01            # 检查环境、建文件夹、复制模板
-python scripts/make_prompts.py my-series sheets         # 角色 / 场景设定图提示词
-python scripts/make_prompts.py my-series ep01           # 故事板 + 视频提示词
-python scripts/make_prompts.py my-series ep01 panel 6   # 只重出故事板第 6 格
-python scripts/make_prompts.py my-series ep01 patch 5-6 # 只补拍第 5–6 格
-python scripts/make_prompts.py my-series ep01 check     # 只检查 json，不写文件
-python scripts/make_prompts.py my-series ep01 log       # 把这集写进 log.md（重复跑只更新那一行）
-python scripts/review_clip.py my-series ep01            # 抽帧检查，并和镜头表的预期切换点对照
-python scripts/grid.py grid 故事板.png 01.png 02.png ...  # 单格拼回宫格
-python scripts/compile.py concat 合集.mp4 ep01.mp4 ep02.mp4 --titles "第1集" "第2集" --loudnorm
-python scripts/compile.py loudnorm 成片.mp4 成片_-14LUFS.mp4   # 响度标准化到 YouTube 推荐的 -14 LUFS
-python scripts/compile.py vertical 成片.mp4 成片_竖屏.mp4      # 转 9:16 发 Shorts（--mode crop 裁满屏）
+git clone https://github.com/ickb2u/ai-anime-series.git ~/.claude/skills/ai-anime-series
 ```
 
-跑测试：`pip install pytest && python -m pytest tests -q`
+然后在 Claude Code 里说：「出一集豆豆和饼干，主题是认颜色」。
 
-### 注意
+### 规矩
 
-- 只做原创角色：不用真人，不照搬现有动漫或别人账号的角色
-- 参考别人的号只学套路，不搬角色、不搬画面
-- 配乐用即梦生成的，或者你自己有版权的
-- 发布时标注 AI 生成
+- 只用原创角色，不用真人，不照搬现有动画或别人频道的角色
+- 儿童内容不出现危险可模仿的动作
+- 配乐用平台生成的或自己有授权的
+- 按平台要求标注 AI 生成内容
 
-### 作者
+### 致谢
 
-硅基废话（X：[@DDJCXX](https://x.com/DDJCXX)）。做出来的视频欢迎 @ 我。
-
-其他项目：[古人说唱 Battle](https://github.com/10291124jcjc-dotcom/ancient-rap-battle) · [埃及艳后的现代日常](https://github.com/10291124jcjc-dotcom/cleopatra-modern-life)
+`scripts/` 最初来自 [10291124jcjc-dotcom/ai-anime-series](https://github.com/10291124jcjc-dotcom/ai-anime-series)（MIT），在此基础上做了大量修改。文档、模板和例子是本仓库重新写的。
 
 ---
 
 ## English
 
-**Tangyuan & Youtiao**: a round white hamster and an extra-long dachshund fight a pigeon gang over a pancake in the park. The dachshund stretches into a bridge and a slingshot, the hamster rolls into the pigeons like a bowling ball, and the pancake they win back is just a ring. 30 seconds, no dialogue, generated in one go.
+A toolkit for making a recurring-character AI 3D animated series, one short episode at a time. You write a shot list; the scripts produce character sheet prompts, a black-and-white storyboard grid prompt, and video prompts for both **Seedance 2.5** (Jimeng / Dreamina) and **HappyWan** (Alibaba). After generation they help you review the clip, re-shoot single shots, normalise loudness and make a vertical Shorts cut.
 
-This repo is the full workflow for a **recurring-character AI animated comedy series**: set up a few original characters once, then each episode starts from one sentence.
+Built for YouTube and YouTube Kids channels: 15–45 second episodes, wordless or with short read-along lines for educational content. The example series, *Bean & Biscuit*, is a counting episode for preschoolers.
 
-- **A Claude Skill**: install it in [Claude Code](https://claude.com/claude-code) and say "make an episode where Tangyuan and Youtiao steal an ice cream"
-- **Prompts are assembled, not templated**: reference numbers follow who is in the episode, the grid follows the length, timings are checked
-- **The real example**: character sheets, storyboard, prompts, final video
-- **Scripts**: rebuild a storyboard grid, sample frames for review, join two halves of a 1-minute episode, swap out one segment, compile a season
+Install as a Claude Skill: `git clone https://github.com/ickb2u/ai-anime-series.git ~/.claude/skills/ai-anime-series`
 
-**Method (storyboard-first)**: one design sheet per character → one black-and-white sketch storyboard grid (9 panels for 30 s) → Jimeng / Dreamina Seedance 2.5 omni-reference with the sheets + storyboard + a shot list timed to the second with sound cues. Make everything on the Jimeng canvas, render at 480p first.
+Rules: original characters only, nothing kids could copy dangerously, licensed or generated music only, label AI-generated content as your platform requires.
 
-**Install**
-
-```bash
-git clone https://github.com/10291124jcjc-dotcom/ai-anime-series.git ~/.claude/skills/ai-anime-series
-```
-
-**Rules**: original characters only (no real people, no existing cartoon or creator IP); generate or license your own music; label videos as AI-generated.
-
-Code in `scripts/` is MIT; everything else is CC BY-NC 4.0. See [LICENSE](LICENSE).
+MIT licensed. `scripts/` started from [10291124jcjc-dotcom/ai-anime-series](https://github.com/10291124jcjc-dotcom/ai-anime-series) (MIT); the docs, templates and examples were written fresh for this repository.

@@ -10,7 +10,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, "scripts")
-EXAMPLE = os.path.join(ROOT, "examples", "tangyuan-youtiao")
+EXAMPLE = os.path.join(ROOT, "examples", "bean-biscuit")
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 
@@ -41,8 +41,9 @@ def make_clip(path, secs, audio=True, size="320x180"):
 
 @pytest.fixture
 def series(tmp_path):
-    d = tmp_path / "ty"
+    d = tmp_path / "bb"
     shutil.copytree(EXAMPLE, d)
+    shutil.rmtree(d / "ep01" / "prompts")
     return d
 
 
@@ -58,7 +59,7 @@ def set_episode(series, **kw):
 
 def test_prompts_match_committed_example(series):
     run("make_prompts.py", series, "ep01")
-    for name in ("1_故事板.txt", "2_视频.txt"):
+    for name in ("1_故事板.txt", "2_视频_seedance.txt", "2_视频_happywan.txt"):
         got = (series / "ep01" / "prompts" / name).read_text(encoding="utf-8")
         want = open(os.path.join(EXAMPLE, "ep01", "prompts", name), encoding="utf-8").read()
         assert got == want, name
@@ -66,7 +67,8 @@ def test_prompts_match_committed_example(series):
 
 def test_sheets(series):
     run("make_prompts.py", series, "sheets")
-    assert (series / "prompts" / "设定_汤圆.txt").exists()
+    assert (series / "prompts" / "设定_豆豆.txt").exists()
+    assert (series / "prompts" / "场景_小农场.txt").exists()
 
 
 @pytest.mark.parametrize("args, msg", [
@@ -101,9 +103,9 @@ def test_one_minute_two_parts(series):
     e = set_episode(series)
     set_episode(series, duration=60, parts=[e["parts"][0], e["parts"][0]])
     out = run("make_prompts.py", series, "ep01", "patch", "5-6", "--part", "B")
-    assert "整集里的 43–49 秒" in out
+    assert "整集里的 42–49 秒" in out
     run("make_prompts.py", series, "ep01")
-    assert (series / "ep01" / "prompts" / "2_视频_B.txt").exists()
+    assert (series / "ep01" / "prompts" / "2_视频_happywan_B.txt").exists()
 
 
 def test_log_is_idempotent(series):
@@ -111,6 +113,47 @@ def test_log_is_idempotent(series):
     run("make_prompts.py", series, "ep01", "log")
     text = (series / "log.md").read_text(encoding="utf-8")
     assert text.count("| ep01 |") == 1
+
+
+def test_45s_only_happywan(series):
+    run("make_prompts.py", series, "ep01")          # 先按 30 秒出一次，留下 seedance 文件
+    e = set_episode(series)
+    e["parts"][0]["shots"][-1]["dur"] += 15
+    set_episode(series, duration=45, parts=e["parts"])
+    out = run("make_prompts.py", series, "ep01")
+    assert "这集不出 seedance" in out and "删掉了过期的" in out
+    prompts = series / "ep01" / "prompts"
+    assert not (prompts / "2_视频_seedance.txt").exists()
+    text = (prompts / "2_视频_happywan.txt").read_text(encoding="utf-8")
+    assert "45 秒" in text and "@图" not in text and "图4 是分镜故事板" in text
+
+
+def test_model_override_and_unknown(series):
+    run("make_prompts.py", series, "ep01", "--model", "happywan")
+    prompts = series / "ep01" / "prompts"
+    assert (prompts / "2_视频_happywan.txt").exists() and not (prompts / "2_视频_seedance.txt").exists()
+    assert "不认识的视频模型" in run("make_prompts.py", series, "ep01", "--model", "sora", ok=False)
+
+
+def test_ref_limit_per_model(series, monkeypatch):
+    monkeypatch.setenv("SEEDANCE_MAX_REFS", "3")
+    out = run("make_prompts.py", series, "ep01", "--model", "seedance", ok=False)
+    assert "Seedance 2.5 的上限 3" in out
+    run("make_prompts.py", series, "ep01", "--model", "happywan")
+
+
+def test_lines_and_safety_in_prompt(series):
+    run("make_prompts.py", series, "ep01")
+    text = (series / "ep01" / "prompts" / "2_视频_seedance.txt").read_text(encoding="utf-8")
+    assert "台词：豆豆（童声，兴奋）：“One!”" in text
+    assert "内容要求：面向 3–6 岁儿童" in text
+    assert "@图4 是分镜故事板" in text
+
+
+def test_patch_writes_one_file_per_model(series):
+    run("make_prompts.py", series, "ep01", "patch", "5-6")
+    prompts = series / "ep01" / "prompts"
+    assert (prompts / "补拍_seedance_A5-6.txt").exists() and (prompts / "补拍_happywan_A5-6.txt").exists()
 
 
 def test_check(series):
