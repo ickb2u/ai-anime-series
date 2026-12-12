@@ -3,7 +3,7 @@
 
 用法：
   python compile.py concat 输出.mp4 A.mp4 B.mp4 ...            按顺序拼成一条（上下两段、几集拼合集都用它）
-  python compile.py concat 输出.mp4 ep01.mp4 ep02.mp4 --titles "第1集 抢煎饼" "第2集 偷冰淇淋"
+  python compile.py concat 输出.mp4 ep01.mp4 ep02.mp4 --titles "Episode 1" "Episode 2"
                                                                 合集每集前加 1.5 秒黑底白字小标题
   python compile.py replace 成片.mp4 开始秒 结束秒 补拍.mp4 输出.mp4
                                                                 把成片里 [开始, 结束) 这段换成补拍（补拍长了裁掉，短了定格补齐，总时长不变）
