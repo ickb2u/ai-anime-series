@@ -58,7 +58,7 @@ https://github.com/user-attachments/assets/3e79e4f6-5893-4660-870c-5d18d0f3dc05
 ### 你需要
 
 - 即梦会员（画布 + Seedance 2.5）；海外用 Dreamina，提示词通用
-- 跑脚本：Python 3.9+、ffmpeg、`pip install pillow`
+- 跑脚本：Python 3.9+、ffmpeg、`pip install -r requirements.txt`
 
 ### 安装成 Claude Skill
 
@@ -78,10 +78,16 @@ python scripts/make_prompts.py my-series sheets         # 角色 / 场景设定�
 python scripts/make_prompts.py my-series ep01           # 故事板 + 视频提示词
 python scripts/make_prompts.py my-series ep01 panel 6   # 只重出故事板第 6 格
 python scripts/make_prompts.py my-series ep01 patch 5-6 # 只补拍第 5–6 格
-python scripts/review_clip.py my-series ep01            # 抽帧检查即梦生成的视频
+python scripts/make_prompts.py my-series ep01 check     # 只检查 json，不写文件
+python scripts/make_prompts.py my-series ep01 log       # 把这集写进 log.md（重复跑只更新那一行）
+python scripts/review_clip.py my-series ep01            # 抽帧检查，并和镜头表的预期切换点对照
 python scripts/grid.py grid 故事板.png 01.png 02.png ...  # 单格拼回宫格
-python scripts/compile.py concat 合集.mp4 ep01.mp4 ep02.mp4 --titles "第1集" "第2集"
+python scripts/compile.py concat 合集.mp4 ep01.mp4 ep02.mp4 --titles "第1集" "第2集" --loudnorm
+python scripts/compile.py loudnorm 成片.mp4 成片_-14LUFS.mp4   # 响度标准化到 YouTube 推荐的 -14 LUFS
+python scripts/compile.py vertical 成片.mp4 成片_竖屏.mp4      # 转 9:16 发 Shorts（--mode crop 裁满屏）
 ```
+
+跑测试：`pip install pytest && python -m pytest tests -q`
 
 ### 注意
 

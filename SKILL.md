@@ -28,7 +28,7 @@ description: AI 动画单元剧：定好一组原创动画角色（比如胖仓�
 1. **点子**：先读 `SERIES/log.md`，避开用过的地点、目标、招牌动作、结尾。用户给主题就按主题写，没给就出 3 个点子让用户挑。
 2. **时长和宫格**：用户选 15 秒 / 30 秒（默认）/ 1 分钟。每格平均 3 秒左右，快动作 2–2.5 秒，结尾笑点和定格 4 秒。15 秒 6 格，30 秒 9 格，1 分钟分上下两段各 9 格（即梦一次最多 30 秒）。
 3. **剧本**按 `docs/02-script.md`：开场目标出现 → 冲突追逐 → 反转 → 反击 → 结尾笑点定格；一集一个地点；一个镜头只做一件事；出场角色的招牌能力至少用一次；没有台词（用户要台词再加）。1 分钟的上下两段，断点放在本来就该切镜头的地方。
-4. **镜头表**先给用户看（镜头、秒数、画面、音效），点头后写进 `SERIES/epNN/episode.json`（格式见 `templates/episode.json`）。一集主要角色建议不超过 3–4 个，没出场的不写进 `cast`。
+4. **镜头表**先给用户看（镜头、秒数、画面、音效），点头后写进 `SERIES/epNN/episode.json`（格式见 `templates/episode.json`）。写完先跑 `make_prompts.py SERIES epNN check`。一集主要角色建议不超过 3–4 个，没出场的不写进 `cast`。
 5. `python S/make_prompts.py SERIES epNN`：读 `series.json` + `episode.json`，生成 `epNN/prompts/` 里的故事板提示词和视频提示词。脚本会：
    - 按这集出场的角色和场景排 @图 编号，故事板排最后；超过参考图上限时报错，让你把配角设定图用 `grid.py grid` 拼成一张
    - 按镜头数定宫格（几行几列），视频提示词的镜头条数和故事板一一对应
@@ -37,8 +37,8 @@ description: AI 动画单元剧：定好一组原创动画角色（比如胖仓�
 6. 把提示词发给用户，告诉他画布操作（`docs/04-jimeng-canvas.md`）：
    - **故事板**：框选这集出场角色的设定图节点（+ 场景图）→ 图片生成 → 复制故事板提示词 → 出 4 张挑 1 张。少格、多格、某格画错：只重出那一格（用 `make_prompts.py SERIES epNN panel 6` 拿单格提示词），再 `grid.py grid` 拼回宫格
    - **视频**：框选角色设定图 + 场景图 + 故事板 → 视频生成 → Seedance 2.5 全能参考 → 对应时长 → 480p → 复制视频提示词
-7. **检查**：用户把视频放进 `epNN/clips/`，`python S/review_clip.py SERIES epNN`，用 Read 看 `epNN/review/` 里的抽帧拼图：角色有没有变样、是不是照故事板拍的、动作有没有断、有没有乱码字。
-8. **收尾**：1 分钟的 `python S/compile.py concat` 把上下两段拼起来；把这集的地点、目标、用到的招牌动作、结尾笑点写进 `log.md`。拍够几集用 `compile.py concat` 拼合集。
+7. **检查**：用户把视频放进 `epNN/clips/`，`python S/review_clip.py SERIES epNN`（会列出镜头表预期切换点里哪些没检测到），用 Read 看 `epNN/review/` 里的抽帧拼图：角色有没有变样、是不是照故事板拍的、动作有没有断、有没有乱码字。
+8. **收尾**：1 分钟的 `python S/compile.py concat` 把上下两段拼起来（加 `--loudnorm` 顺手做响度标准化）；填好 `episode.json` 的 `log`，跑 `python S/make_prompts.py SERIES epNN log` 写进 `log.md`。要发 Shorts 用 `compile.py vertical` 转竖屏。拍够几集用 `compile.py concat` 拼合集。
 
 ## 3. 改一个情节
 
